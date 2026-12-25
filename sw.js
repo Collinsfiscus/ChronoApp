@@ -1,12 +1,11 @@
 /**
  * sw.js — offline support.
  *
- * The app shell is cached so ChronoApp opens with no network at all. Imports
- * obviously need the network, and those requests are never cached: a stale
- * listing price would be worse than an honest failure.
+ * ChronoApp has no server and no network features, so the whole app is
+ * cached and it runs identically online or off.
  */
 
-const VERSION = 'chronoapp-v1';
+const VERSION = 'chronoapp-v2';
 
 const SHELL = [
   './',
@@ -21,11 +20,7 @@ const SHELL = [
   './js/views/detail.js',
   './js/views/insights.js',
   './js/views/settings.js',
-  './js/views/importView.js',
-  './js/import/index.js',
-  './js/import/extract.js',
-  './js/import/sites.js',
-  './js/import/fetchPage.js',
+  './js/views/watchForm.js',
   './data/catalog.json',
   './assets/icon.svg',
 ];

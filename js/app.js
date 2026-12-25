@@ -8,7 +8,7 @@ import { ownView, wantView } from './views/collection.js';
 import { wearView, statsView } from './views/insights.js';
 import { detailView } from './views/detail.js';
 import { settingsView } from './views/settings.js';
-import { openImport } from './views/importView.js';
+import { openWatchForm } from './views/watchForm.js';
 
 const viewRoot = document.getElementById('view');
 const tabsRoot = document.getElementById('tabs');
@@ -119,7 +119,6 @@ async function boot() {
   );
 
   render();
-  handleShareTarget();
 }
 
 /* ------------------------------------------------------------------ *
@@ -152,7 +151,7 @@ subscribe(() => render());
 
 fab.addEventListener('click', () => {
   const onWant = (location.hash || '').startsWith('#/want');
-  openImport({ status: onWant ? 'wishlist' : 'owned' });
+  openWatchForm({ status: onWant ? 'wishlist' : 'owned' });
 });
 
 // Flush pending writes when the page goes away.
@@ -161,26 +160,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flush().catch(() => {});
 });
 
-/**
- * Android share target and ?url= deep links: opening the app with a link
- * drops you straight into the importer with it filled in.
- */
-function handleShareTarget() {
-  const params = new URLSearchParams(location.search);
-  const shared = params.get('url') || params.get('text') || params.get('share');
-  if (!shared) return;
-
-  history.replaceState(null, '', location.pathname + location.hash);
-  openImport({ status: 'owned' });
-
-  requestAnimationFrame(() => {
-    const box = document.querySelector('.sheet input[name="url"]');
-    if (box instanceof HTMLInputElement) {
-      box.value = shared.trim();
-      box.focus();
-    }
-  });
-}
 
 /* Offline support. Harmless if it fails (e.g. opened from file://). */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

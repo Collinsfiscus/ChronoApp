@@ -10,7 +10,6 @@ import {
   wipeEverything, getItems, getState,
 } from '../store.js';
 import { db, requestPersistence } from '../db.js';
-import { SUPPORTED_SITES } from '../import/sites.js';
 
 const CURRENCIES = ['USD', 'GBP', 'EUR', 'CHF', 'CAD', 'AUD', 'JPY', 'SEK', 'SGD', 'HKD', 'AED'];
 
@@ -23,82 +22,6 @@ export function settingsView({ navigate, rerender }) {
     el('p.page-sub', { text: 'Your collection lives on this device only. Nothing is uploaded, and there is no account.' }),
   ]));
 
-  /* ---------------------------------------------------- link import */
-
-  const workerInput = input({
-    value: s.workerUrl || '',
-    placeholder: 'https://chronoapp-fetch.YOUR-NAME.workers.dev',
-    class: 'input input-mono',
-    spellcheck: 'false',
-    autocapitalize: 'off',
-  });
-
-  const testOut = el('div.hint', { style: { minHeight: '18px' } });
-
-  const testBtn = el('button.btn.btn-sm', { type: 'button', text: 'Test it' });
-  testBtn.addEventListener('click', async () => {
-    const url = workerInput.value.trim().replace(/\/+$/, '');
-    if (!url) {
-      testOut.textContent = 'Enter the Worker address first.';
-      return;
-    }
-    testBtn.disabled = true;
-    clear(testOut);
-    append(testOut, [el('span.spin', { style: { display: 'inline-block', verticalAlign: '-3px', marginRight: '8px' } }), 'Testing…']);
-    try {
-      const res = await fetch(`${url}/?url=${encodeURIComponent('https://example.com/')}`);
-      const body = await res.json();
-      if (body.html && body.html.includes('Example Domain')) {
-        testOut.textContent = '✓ Working. Links will be read through your own Worker.';
-        testOut.style.color = 'var(--up)';
-        updateSettings({ workerUrl: url });
-      } else {
-        testOut.textContent = body.error || 'The Worker replied, but not with a page.';
-        testOut.style.color = 'var(--warn)';
-      }
-    } catch (err) {
-      testOut.textContent = `Could not reach it: ${err.message}`;
-      testOut.style.color = 'var(--down)';
-    } finally {
-      testBtn.disabled = false;
-    }
-  });
-
-  workerInput.addEventListener('change', () => {
-    updateSettings({ workerUrl: workerInput.value.trim().replace(/\/+$/, '') });
-    toast('Saved.');
-  });
-
-  const proxyToggle = el('input', {
-    type: 'checkbox',
-    checked: s.allowPublicProxies ? '' : null,
-    onchange: (e) => updateSettings({ allowPublicProxies: e.target.checked }),
-  });
-
-  append(root, [
-    el('div.section-title', { text: 'Reading links' }),
-    el('div.banner', {}, [
-      'A web page cannot read another website directly — browsers block it. ',
-      'ChronoApp can route the fetch through a tiny Cloudflare Worker that is ',
-      el('strong', { text: 'yours' }),
-      ', free, and stores nothing. Setup instructions are in the project README. ',
-      'Without one, public proxies are used instead, which are slower and see the links you paste.',
-    ]),
-    field('Your fetch Worker', workerInput, {
-      hint: 'Leave blank to use public proxies only.',
-    }),
-    el('div.btn-row', { style: { marginBottom: '8px' } }, [testBtn]),
-    testOut,
-    el('label.row', { style: { cursor: 'pointer', marginTop: '12px' } }, [
-      proxyToggle,
-      el('div.row-main', {}, [
-        el('div.row-t', { text: 'Allow public proxies' }),
-        el('div.row-s', { text: 'Fallback when your Worker is unset or unreachable.' }),
-      ]),
-    ]),
-    el('div.hint', { style: { marginTop: '12px' }, text: `Dedicated parsers: ${SUPPORTED_SITES.join(', ')}. Most other product pages are read through their structured data.` }),
-  ]);
-
   /* ----------------------------------------------------- preferences */
 
   append(root, [
@@ -106,7 +29,7 @@ export function settingsView({ navigate, rerender }) {
     field('Currency', select(CURRENCIES, {
       value: s.currency,
       onchange: (e) => { updateSettings({ currency: e.target.value }); rerender(); },
-    }), { hint: 'Used for display. Imported prices are stored as they were read.' }),
+    }), { hint: 'Used throughout the app for prices and values.' }),
 
     el('label.row', { style: { cursor: 'pointer' } }, [
       el('input', {
@@ -120,17 +43,6 @@ export function settingsView({ navigate, rerender }) {
       ]),
     ]),
 
-    el('label.row', { style: { cursor: 'pointer', marginTop: '8px' } }, [
-      el('input', {
-        type: 'checkbox',
-        checked: s.showRemoteImages ? '' : null,
-        onchange: (e) => { updateSettings({ showRemoteImages: e.target.checked }); rerender(); },
-      }),
-      el('div.row-main', {}, [
-        el('div.row-t', { text: 'Show listing images' }),
-        el('div.row-s', { text: 'For imports whose photo could not be saved locally, load it from the source site.' }),
-      ]),
-    ]),
   ]);
 
   /* ----------------------------------------------------------- data */

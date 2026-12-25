@@ -698,6 +698,7 @@ a { color: inherit; text-decoration: none; }
 
 .sheet-foot {
   position: sticky;
+  z-index: 5;
   bottom: calc(-28px - env(safe-area-inset-bottom, 0px));
   margin: 22px 0 calc(-28px - env(safe-area-inset-bottom, 0px));
   padding: 16px 0 calc(22px + env(safe-area-inset-bottom, 0px));
@@ -908,3 +909,202 @@ a { color: inherit; text-decoration: none; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 .divider { height: 1px; background: var(--line-soft); margin: 24px 0; border: 0; }
+
+/* =====================================================================
+   Add / edit form
+   ===================================================================== */
+
+/* Preview card and photo sit side by side, stacking on a narrow screen. */
+.form-top {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-bottom: 20px;
+}
+@media (max-width: 520px) {
+  .form-top { grid-template-columns: 1fr 1fr; gap: 12px; }
+}
+
+.form-preview { display: grid; gap: 8px; align-content: start; }
+.form-preview-note {
+  font-size: 10.5px;
+  color: var(--ink-ghost);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.wcard.is-preview {
+  cursor: default;
+  pointer-events: none;
+  border-color: var(--line);
+}
+.wcard.is-preview:hover { transform: none; box-shadow: none; background: var(--card); }
+
+/* Photo drop area */
+.form-photo { display: grid; align-content: start; }
+
+.photo-zone {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--r);
+  border: 1px dashed var(--line);
+  background:
+    radial-gradient(68% 62% at 50% 42%, rgba(201, 166, 90, 0.08), transparent 72%),
+    rgba(0, 0, 0, 0.22);
+  color: var(--ink-faint);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  padding: 0;
+  transition: border-color .2s var(--ease), color .2s var(--ease), background .2s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.photo-zone .ic { font-size: 26px; stroke-width: 1.3; }
+.photo-zone:hover { border-color: var(--gold); color: var(--gold-bright); }
+.photo-zone.has-photo { border-style: solid; border-color: var(--line-soft); }
+.photo-zone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.photo-swap {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 8, 3, 0.82);
+  border: 1px solid var(--line);
+  color: var(--gold-bright);
+  border-radius: 99px;
+  padding: 4px 11px;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  backdrop-filter: blur(6px);
+}
+
+/* Section headings inside the sheet */
+.form-head {
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 26px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.form-head::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--line), transparent);
+}
+.form-top + * .form-head:first-child { margin-top: 0; }
+
+.form-section { margin-bottom: 4px; }
+.form-section:last-child { margin-bottom: 0; }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--line-soft);
+  background: rgba(0, 0, 0, 0.24);
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: border-color .18s var(--ease), color .18s var(--ease),
+              background .18s var(--ease), transform .12s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.chip .ic { font-size: 13px; }
+.chip:hover { color: var(--ink-dim); border-color: var(--line); }
+.chip:active { transform: scale(0.96); }
+.chip.on {
+  background: rgba(201, 166, 90, 0.14);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+/* Inputs with a unit or currency affix */
+.unit-field, .money-field { position: relative; display: flex; align-items: center; }
+.unit-field .input, .money-field .input { width: 100%; }
+
+.unit-field .unit {
+  position: absolute;
+  right: 13px;
+  font-size: 12px;
+  color: var(--ink-ghost);
+  pointer-events: none;
+  letter-spacing: 0.08em;
+}
+.unit-field .input { padding-right: 38px; }
+
+.money-field .sym {
+  position: absolute;
+  left: 13px;
+  font-size: 13.5px;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+.money-field .input { padding-left: 30px; font-variant-numeric: tabular-nums; }
+
+/* Larger segmented control for Own / Want */
+.seg-lg button { padding: 10px 20px; font-size: 11px; }
+.seg-lg .ic { font-size: 14px; }
+
+/* Reference lookup */
+.lookup { position: relative; }
+
+.lookup-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: #1b1309;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.lookup-list:empty { display: none; }
+
+.lookup-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background .15s var(--ease);
+}
+.lookup-item:last-child { border-bottom: 0; }
+.lookup-item:hover { background: rgba(201, 166, 90, 0.09); }
+
+.lookup-name { font-size: 14px; color: var(--ink); }
+.lookup-meta {
+  font-size: 11px;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  margin-top: 2px;
+}
+.lookup-add { color: var(--gold); font-size: 15px; display: flex; flex: none; }
+.lookup-empty { padding: 12px 14px; font-size: 12.5px; color: var(--ink-faint); }

@@ -1,9 +1,0 @@
-name = "chronoapp-fetch"
-main = "index.js"
-compatibility_date = "2024-11-01"
-
-# Optional but recommended once your app is deployed: lock the Worker to your
-# own origin so nobody else can spend your request quota.
-#
-# [vars]
-# ALLOWED_ORIGINS = "https://YOUR-GITHUB-USERNAME.github.io"

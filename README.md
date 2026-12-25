@@ -2,123 +2,50 @@
 
 Your watch collection, beautifully kept.
 
-Paste a link from almost any watch site and ChronoApp reads the listing for you —
-brand, model, reference, specs, price and the photo — then shows you exactly what
-it found and where each value came from before anything is saved.
-
-Everything lives on your own device. No account, no server, no row limits.
+A quiet, good-looking place to keep track of the watches you own, the ones you
+want, and what you actually wear. Everything lives on your own device — no
+account, no server, no limit on how many watches you can add.
 
 ---
 
 ## What it does
 
-- **Import by link.** Paste a Chrono24, WatchCharts, eBay, Hodinkee, Watchfinder,
-  Bob's Watches, Jomashop or Crown & Caliber URL — or any Shopify storefront, or
-  most other product pages — and the details are extracted automatically.
-- **Shows its working.** Every imported field carries a small chip saying where it
-  came from (`JSON-LD offer price`, `Chrono24 reference field`, `reference catalog`).
-  Nothing is saved until you have looked at it.
-- **Pulls the photo.** The listing image is downloaded and stored as your own copy,
-  so it still shows after the listing is taken down.
-- **Your collection first.** Value, cost basis, gain/loss, cost per wear, wear log,
-  service history, notes, box & papers, and whether a watch was bought, gifted,
-  inherited or traded.
-- **Wish list** with target prices and an at-a-glance "at your price" marker.
-- **Works offline** and installs to your phone's home screen as an app.
+- **Add a watch in seconds.** Start typing a model or a reference number and the
+  specifications fill themselves in from a built-in list of 75 well-known
+  references. Everything stays editable, and anything not on the list you just
+  type in yourself.
+- **A live preview** of the card you are building, so you can see it before you save.
+- **Photos** from your camera roll, stored on the device and downscaled so a
+  collection of fifty watches doesn't fill your phone.
+- **How you got it** — bought, gift, inherited or traded — with the date, what you
+  paid, who it came from, condition and box & papers.
+- **What it's worth.** Cost basis, current value, gain or loss per watch and across
+  the collection.
+- **Wear log.** Tap what you put on each day; see what you actually wear and the
+  cost per wear.
+- **Service history** and private notes per watch.
+- **Wish list** with target prices and an at-a-glance marker when something is
+  within reach.
+- **Works offline** and installs to your phone's home screen like a real app.
 - **Your data is yours.** One-tap JSON backup including photos, plus CSV export.
 
 ## Install it on your phone
 
-1. Open your GitHub Pages URL in the phone's browser.
+1. Open <https://collinsfiscus.github.io/ChronoApp/> in your phone's browser.
 2. **iPhone:** Share → *Add to Home Screen*.
    **Android:** menu → *Install app* / *Add to Home Screen*.
-3. Open it from the home screen. It runs full screen and works offline.
-
-On Android you can also **Share → ChronoApp** from a watch listing and the importer
-opens with the link already filled in.
+3. Open it from the home screen. It runs full screen and works with no signal.
 
 > Your collection is stored in the browser's IndexedDB. Clearing site data for this
-> URL erases it. Use **Settings → Export backup** regularly, and tap **Keep data safe
-> from cleanup** to ask the browser not to evict it.
+> URL erases it. Use **Settings → Export backup** now and then, and tap **Keep data
+> safe from cleanup** to ask the browser not to evict it.
 
----
+## Deploying it
 
-## Setting up link import
+Plain HTML, CSS and ES modules. No build step, no dependencies, nothing to install.
 
-A web page cannot read another website directly — browsers block cross-origin reads,
-and watch sites do not send the header that would permit it. ChronoApp therefore
-needs something to fetch the page on its behalf.
-
-Out of the box it falls back to free public proxies. They work, but they are slow,
-they rate-limit, and they see every URL you paste. **For accuracy and privacy, deploy
-your own fetch Worker.** It is about thirty lines, free on Cloudflare's permanent free
-tier, and it stores nothing.
-
-### Deploy the Worker (about five minutes, free)
-
-1. Create a free account at <https://dash.cloudflare.com/sign-up>.
-2. Install the CLI and log in — you need [Node.js](https://nodejs.org) for this step:
-
-   ```powershell
-   npm install -g wrangler
-   ```
-
-   ```powershell
-   wrangler login
-   ```
-
-3. From the `worker/` folder of this repository:
-
-   ```powershell
-   cd worker; wrangler deploy
-   ```
-
-4. Wrangler prints a URL such as `https://chronoapp-fetch.your-name.workers.dev`.
-   Paste it into **ChronoApp → Settings → Your fetch Worker** and press **Test it**.
-
-**No Node?** You can paste the Worker in through the dashboard instead: Cloudflare
-dashboard → *Workers & Pages* → *Create* → *Start from Hello World* → *Deploy*, then
-*Edit code*, replace everything with the contents of [`worker/index.js`](worker/index.js),
-and click *Deploy*.
-
-### Lock it to your own site (optional)
-
-Once your app is on Pages, stop anyone else using your Worker's quota. In the
-Cloudflare dashboard, open the Worker → *Settings* → *Variables* → add:
-
-| Name              | Value                                   |
-| ----------------- | --------------------------------------- |
-| `ALLOWED_ORIGINS` | `https://YOUR-USERNAME.github.io`       |
-
-### What the Worker does and does not do
-
-- It fetches one page you asked for and returns its HTML, or one image as bytes.
-- It sends browser-like headers, because many retailers serve a stripped or
-  challenge page to an obvious bot — this is the main reason naive importers fail.
-- It refuses anything that is not `http(s)`, and refuses private and loopback
-  addresses so it cannot be used to probe a network.
-- It keeps no logs, no database and no copy of anything.
-
----
-
-## Deploy the app to GitHub Pages
-
-The app is plain HTML, CSS and ES modules. There is no build step.
-
-```powershell
-git remote add origin https://github.com/YOUR-USERNAME/ChronoApp.git
-```
-
-```powershell
-git push -u origin main
-```
-
-Then in the repository: **Settings → Pages → Source: Deploy from a branch →
-`main` / `/ (root)` → Save**. The site appears at
-`https://YOUR-USERNAME.github.io/ChronoApp/` within a minute or two.
-
-A workflow is also included at `.github/workflows/pages.yml` if you would rather
-deploy with GitHub Actions — choose **Source: GitHub Actions** instead.
+Push to `main` and enable **Settings → Pages → Source: GitHub Actions**. The
+included workflow publishes the repository root on every push.
 
 ### Running it locally
 
@@ -126,43 +53,24 @@ deploy with GitHub Actions — choose **Source: GitHub Actions** instead.
 python -m http.server 8000
 ```
 
-Then open <http://127.0.0.1:8000>. A server is required: ES modules will not load
+Then open <http://127.0.0.1:8000>. A server is needed — ES modules will not load
 over `file://`.
 
 ---
 
-## How the importer works
+## The reference list
 
-Accuracy comes from layering strategies rather than relying on any one of them.
-Each strategy emits candidate values with a confidence score, and the highest
-confidence wins per field.
+[`data/catalog.json`](data/catalog.json) holds 75 well-known references with their
+case dimensions, movements, water resistance, retail prices and rough market
+estimates. It exists only to save you typing: when you pick a match, its values are
+copied into the form and become yours to edit.
 
-| Confidence | Source                                                      |
-| ---------- | ----------------------------------------------------------- |
-| 0.95       | JSON-LD `Product` / schema.org structured data              |
-| 0.80       | A parser written for that specific site, or its embedded app state |
-| 0.65       | Microdata and OpenGraph tags                                |
-| 0.45       | Labelled spec tables, and the page title                    |
-| 0.25       | Patterns found in loose body text                           |
+Adding your own is just editing that file — each entry is a flat object, and the
+`meta` block at the top records when the prices were gathered.
 
-Then the result is cross-matched against [`data/catalog.json`](data/catalog.json),
-75 well-known references with verified specifications. Listing pages are reliable
-about *which* watch they are selling and unreliable about its specifications;
-the catalog is the reverse. So identity and price come from the page, and the
-specs come from the catalog whenever the reference matches.
-
-If a page can't be read — some sites render entirely in JavaScript, which a plain
-fetch cannot see — the importer says so plainly and offers **paste the page text**
-instead, which always works.
-
-### Prices
-
-Market values in `data/catalog.json` are rough community estimates for a good-condition
-full set, gathered as of the date in the file's `meta.pricesAsOf`. **They are not
-appraisals.** Anything you type yourself always overrides them, and the figure on a
-listing you import is used in preference to the catalog estimate.
-
----
+**Market values are rough community estimates for a good-condition full set, not
+appraisals.** Anything you type always overrides them, and you can turn the fallback
+off entirely in **Settings → Use catalog estimates for value**.
 
 ## Project layout
 
@@ -174,25 +82,20 @@ js/
   store.js              state, derived stats, export/import
   db.js                 IndexedDB wrapper (records + photo blobs)
   ui.js                 DOM helpers, formatting, sheets, toasts
-  import/
-    index.js            pipeline: fetch → parse → match → draft
-    fetchPage.js        transports: your Worker, proxies, pasted text
-    extract.js          the layered extraction strategies
-    sites.js            per-site parsers + Shopify/app-state miners
-  views/                collection, detail, insights, settings, import
-data/catalog.json       75 reference watches with specs and price estimates
-worker/index.js         the Cloudflare fetch Worker
-sw.js                   offline caching of the app shell
+  views/
+    watchForm.js        the add / edit sheet
+    collection.js       Own and Want grids
+    detail.js           a single watch
+    insights.js         Wear log and Stats
+    settings.js         preferences, backup, restore
+data/catalog.json       75 reference watches
+sw.js                   offline caching
 ```
 
 ## Privacy
 
-- Your collection, photos and notes never leave your device.
-- The only outbound requests are to fetch a page you explicitly pasted, and the
-  image on it.
-- With your own Worker, only you can see which links you looked up. With the
-  public-proxy fallback, that proxy sees the URL — turn it off in Settings if you
-  would rather it did not.
+Nothing leaves your device. The app makes no network requests at all once it has
+loaded — there is no analytics, no account and no sync.
 
 ## Licence
 

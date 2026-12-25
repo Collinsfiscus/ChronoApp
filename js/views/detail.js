@@ -4,17 +4,15 @@
 
 import {
   el, icon, money, signedMoney, pct, dateLabel, relativeDays, today, append,
-  toast, openSheet, confirmSheet, field, input, textarea, select, dialMark, clear,
+  toast, openSheet, confirmSheet, field, input, dialMark, clear,
 } from '../ui.js';
 import {
   getItem, specFor, currentValue, displayName, photoUrl, getSettings,
-  updateItem, removeItem, setStatus, markSold, toggleWear, addService,
+  removeItem, setStatus, markSold, toggleWear, addService,
   removeService, addPhoto, deletePhoto, setCoverPhoto,
 } from '../store.js';
+import { openWatchForm } from './watchForm.js';
 
-const STYLES = ['', 'Dive', 'GMT', 'Chronograph', 'Dress', 'Field', 'Pilot', 'Sports', 'Racing', 'Travel', 'Digital', 'Other'];
-const MOVEMENT_TYPES = ['', 'Automatic', 'Manual', 'Quartz', 'Solar Quartz', 'Spring Drive', 'Kinetic', 'Mecaquartz', 'Automatic Chronograph', 'Manual Chronograph', 'Digital'];
-const CONDITIONS = ['', 'Unworn', 'New', 'Excellent', 'Very good', 'Good', 'Fair', 'For parts'];
 const ACQ_LABEL = { purchase: 'Bought', gift: 'Gift', inherited: 'Inherited', trade: 'Traded for' };
 
 export function detailView({ navigate, params, rerender }) {
@@ -57,9 +55,7 @@ export function detailView({ navigate, params, rerender }) {
   };
 
   if (item.coverPhotoId) showPhoto(item.coverPhotoId);
-  else if (item.remoteImageUrl && getSettings().showRemoteImages) {
-    hero.replaceChildren(el('img', { src: item.remoteImageUrl, alt: '', referrerpolicy: 'no-referrer' }));
-  }
+
 
   const rebuildThumbs = () => {
     clear(thumbs);
@@ -165,7 +161,7 @@ export function detailView({ navigate, params, rerender }) {
       },
     }, [icon('wear'), wornToday ? 'Worn today' : 'Wore it today']),
 
-    el('button.btn', { type: 'button', onclick: () => openEdit(item, rerender) }, [icon('edit'), 'Edit']),
+    el('button.btn', { type: 'button', onclick: () => openWatchForm({ item, onDone: rerender }) }, [icon('edit'), 'Edit']),
 
     item.status === 'wishlist' && el('button.btn', {
       type: 'button',
@@ -386,131 +382,6 @@ function openServiceSheet(item, rerender) {
             type: 'button', text: 'Add',
             onclick: () => {
               addService(item.id, { date: dateIn.value, what: whatIn.value, by: byIn.value, cost: costIn.value });
-              close();
-              rerender();
-            },
-          }),
-        ]),
-      ];
-    },
-  });
-}
-
-function openEdit(item, rerender) {
-  const spec = specFor(item) || {};
-
-  openSheet({
-    title: 'Edit watch',
-    wide: true,
-    build: (close) => {
-      const f = {
-        brand: input({ value: spec.brand || '' }),
-        model: input({ value: spec.model || '' }),
-        reference: input({ class: 'input input-mono', value: spec.reference || '' }),
-        nickname: input({ value: spec.nickname || '' }),
-        category: select(STYLES.map((s) => ({ value: s, label: s || '—' })), { value: spec.category || '' }),
-        year: input({ inputmode: 'numeric', value: item.year ?? '' }),
-        movementType: select(MOVEMENT_TYPES.map((s) => ({ value: s, label: s || '—' })), { value: MOVEMENT_TYPES.includes(spec.movementType) ? spec.movementType : '' }),
-        movementInfo: textarea({ value: spec.movementInfo || '' }),
-        caseMm: input({ inputmode: 'decimal', value: spec.caseMm ?? '' }),
-        caseMaterial: input({ value: spec.caseMaterial || '' }),
-        caseInfo: textarea({ value: spec.caseInfo || '' }),
-        waterResistance: input({ inputmode: 'numeric', value: spec.waterResistance ?? '' }),
-        dial: input({ value: spec.dial || '' }),
-        acquisition: select(
-          [
-            { value: 'purchase', label: 'Bought it' },
-            { value: 'gift', label: 'Gift' },
-            { value: 'inherited', label: 'Inherited' },
-            { value: 'trade', label: 'Traded for it' },
-          ],
-          { value: item.acquisition || 'purchase' }
-        ),
-        acquiredFrom: input({ value: item.acquiredFrom || '' }),
-        purchaseDate: input({ type: 'date', value: item.purchaseDate || '' }),
-        purchasePrice: input({ inputmode: 'decimal', value: item.purchasePrice ?? '' }),
-        valueOverride: input({ inputmode: 'decimal', value: item.valueOverride ?? '' }),
-        targetPrice: input({ inputmode: 'decimal', value: item.targetPrice ?? '' }),
-        condition: select(CONDITIONS.map((c) => ({ value: c, label: c || '—' })), { value: item.condition || '' }),
-        boxPapers: input({ value: item.boxPapers || '' }),
-        serial: input({ class: 'input input-mono', value: item.serial || '' }),
-        notes: textarea({ value: item.notes || '' }),
-        sourceUrl: input({ value: item.sourceUrl || '', placeholder: 'https://…' }),
-      };
-
-      const num = (v) => {
-        const s = String(v).trim();
-        if (!s) return null;
-        const n = Number(s.replace(/[^0-9.-]/g, ''));
-        return Number.isFinite(n) ? n : null;
-      };
-
-      return [
-        el('div.section-title', { text: 'The watch' }),
-        el('div.field-row', {}, [field('Brand', f.brand), field('Model', f.model)]),
-        el('div.field-row', {}, [field('Reference', f.reference), field('Nickname', f.nickname)]),
-        el('div.field-row', {}, [field('Style', f.category), field('Year of production', f.year)]),
-
-        el('div.section-title', { text: 'Movement' }),
-        field('Type', f.movementType),
-        field('Movement info', f.movementInfo),
-
-        el('div.section-title', { text: 'Case' }),
-        el('div.field-row', {}, [field('Diameter (mm)', f.caseMm), field('Material', f.caseMaterial)]),
-        field('Case info', f.caseInfo),
-        el('div.field-row', {}, [field('Water resistance (m)', f.waterResistance), field('Dial', f.dial)]),
-
-        el('div.section-title', { text: 'Acquisition' }),
-        el('div.field-row', {}, [field('How', f.acquisition), field('Date acquired', f.purchaseDate)]),
-        el('div.field-row', {}, [field('From', f.acquiredFrom), field('Amount paid', f.purchasePrice)]),
-        el('div.field-row', {}, [field('Condition', f.condition), field('Box & papers', f.boxPapers)]),
-        field('Serial number', f.serial),
-
-        el('div.section-title', { text: 'Value' }),
-        el('div.field-row', {}, [
-          field('Worth today', f.valueOverride, { hint: 'Leave blank to use the catalog estimate.' }),
-          field('Target price', f.targetPrice, { hint: 'Wish list only.' }),
-        ]),
-
-        el('div.section-title', { text: 'Notes & source' }),
-        field('Your note', f.notes),
-        field('Source link', f.sourceUrl),
-
-        el('div.sheet-foot', {}, [
-          el('button.btn.btn-quiet', { type: 'button', text: 'Cancel', onclick: close }),
-          el('button.btn.btn-gold', {
-            type: 'button', text: 'Save changes',
-            onclick: () => {
-              updateItem(item.id, {
-                custom: {
-                  ...(item.custom || {}),
-                  brand: f.brand.value.trim(),
-                  model: f.model.value.trim(),
-                  reference: f.reference.value.trim(),
-                  nickname: f.nickname.value.trim(),
-                  category: f.category.value,
-                  movementType: f.movementType.value,
-                  movementInfo: f.movementInfo.value.trim(),
-                  caseMm: num(f.caseMm.value),
-                  caseMaterial: f.caseMaterial.value.trim(),
-                  caseInfo: f.caseInfo.value.trim(),
-                  waterResistance: num(f.waterResistance.value),
-                  dial: f.dial.value.trim(),
-                },
-                acquisition: f.acquisition.value,
-                acquiredFrom: f.acquiredFrom.value.trim(),
-                purchaseDate: f.purchaseDate.value,
-                purchasePrice: f.purchasePrice.value,
-                valueOverride: f.valueOverride.value,
-                targetPrice: f.targetPrice.value,
-                condition: f.condition.value,
-                boxPapers: f.boxPapers.value.trim(),
-                serial: f.serial.value.trim(),
-                year: f.year.value,
-                notes: f.notes.value.trim(),
-                sourceUrl: f.sourceUrl.value.trim(),
-              });
-              toast('Saved.');
               close();
               rerender();
             },

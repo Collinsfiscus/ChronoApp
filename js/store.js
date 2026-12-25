@@ -19,12 +19,6 @@ const DEFAULT_SETTINGS = {
   /** Treat catalog market price as current value when no override is set. */
   useCatalogValues: true,
   collectionView: 'grid',
-  /** Your own Cloudflare Worker that fetches listing pages. See README. */
-  workerUrl: '',
-  /** Allow public CORS proxies as a fallback when the Worker is absent. */
-  allowPublicProxies: true,
-  /** Show remote listing images (hotlinked from the source site). */
-  showRemoteImages: true,
 };
 
 function emptyState() {
@@ -104,7 +98,6 @@ function normalizeItem(item) {
     sourceUrl: item.sourceUrl || '',
     sourceSite: item.sourceSite || '',
     sourceTitle: item.sourceTitle || '',
-    remoteImageUrl: item.remoteImageUrl || '',
     importedAt: item.importedAt || '',
     /** Where each spec field came from, so the user can audit an import. */
     fieldSources: item.fieldSources || {},

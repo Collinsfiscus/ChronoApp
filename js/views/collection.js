@@ -12,7 +12,7 @@ import {
   getOwned, getWishlist, getSold, specFor, currentValue, collectionStats,
   photoUrl, getSettings, displayName,
 } from '../store.js';
-import { openImport } from './importView.js';
+import { openWatchForm } from './watchForm.js';
 
 /* ------------------------------------------------------------------ *
  * Cards
@@ -32,10 +32,6 @@ export function watchCard(item, { onOpen }) {
       if (!url) return;
       media.replaceChildren(el('img', { src: url, alt: '', loading: 'lazy' }));
     });
-  } else if (item.remoteImageUrl && getSettings().showRemoteImages) {
-    const img = el('img', { src: item.remoteImageUrl, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
-    img.addEventListener('load', () => media.replaceChildren(img));
-    img.addEventListener('error', () => {});
   }
 
   if (item.acquisition === 'gift' || item.acquisition === 'inherited') {
@@ -233,9 +229,9 @@ function emptyOwn(navigate) {
     el('div.empty', {}, [
       el('div.empty-mark', {}, icon('own')),
       el('h2', { text: 'Add your first watch' }),
-      el('p', { text: 'Paste a link from Chrono24, eBay, Hodinkee or almost any watch site, and its details will be read for you. You can also add one by hand.' }),
+      el('p', { text: 'Add it by hand in a few seconds. Start typing a model or reference and the specifications fill themselves in.' }),
       el('div.btn-row', { style: { justifyContent: 'center' } }, [
-        el('button.btn.btn-gold', { type: 'button', onclick: () => openImport({ status: 'owned' }) }, [icon('link'), 'Paste a link']),
+        el('button.btn.btn-gold', { type: 'button', onclick: () => openWatchForm({ status: 'owned' }) }, [icon('plus'), 'Add a watch']),
         el('button.btn', { type: 'button', text: 'Settings', onclick: () => navigate('#/settings') }),
       ]),
     ]),
@@ -260,9 +256,9 @@ export function wantView({ navigate, state }) {
       el('div.empty', {}, [
         el('div.empty-mark', {}, icon('want')),
         el('h2', { text: 'Your wish list is empty' }),
-        el('p', { text: 'Paste a link to a watch you are chasing and set the price you would be happy to pay.' }),
+        el('p', { text: 'Add a watch you are chasing and set the price you would be happy to pay.' }),
         el('div.btn-row', { style: { justifyContent: 'center' } }, [
-          el('button.btn.btn-gold', { type: 'button', onclick: () => openImport({ status: 'wishlist' }) }, [icon('link'), 'Add one to the list']),
+          el('button.btn.btn-gold', { type: 'button', onclick: () => openWatchForm({ status: 'wishlist' }) }, [icon('plus'), 'Add one to the list']),
         ]),
       ]),
     ]);
