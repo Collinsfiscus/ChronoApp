@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ChronoApp">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#3b2a10"/>
+      <stop offset="100%" stop-color="#0c0803"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e6cc90"/>
+      <stop offset="100%" stop-color="#a9833c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke="url(#brass)" stroke-linecap="round">
+    <path d="M196 118l6-44h108l6 44M196 394l6 44h108l6-44" stroke-width="22"/>
+    <circle cx="256" cy="256" r="118" stroke-width="18"/>
+    <circle cx="256" cy="256" r="92" stroke-width="3" opacity=".45"/>
+    <path d="M256 190v70l44 30" stroke-width="20"/>
+  </g>
+  <circle cx="256" cy="256" r="11" fill="#e6cc90"/>
+</svg>

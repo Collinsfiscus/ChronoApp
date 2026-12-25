@@ -1,0 +1,16 @@
+# Dependencies (only the Worker tooling would create these)
+node_modules/
+worker/node_modules/
+worker/.wrangler/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local env / secrets
+.dev.vars
+.env
+.env.local

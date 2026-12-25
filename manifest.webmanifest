@@ -1,0 +1,32 @@
+{
+  "name": "ChronoApp — Watch Collection",
+  "short_name": "ChronoApp",
+  "description": "Your watch collection, beautifully kept. Paste a link from any watch site and it is read for you. Everything stays on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c0803",
+  "theme_color": "#120c05",
+  "categories": ["lifestyle", "productivity", "utilities"],
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "shortcuts": [
+    { "name": "Add from a link", "url": "./?share=", "description": "Paste a watch listing link" },
+    { "name": "Wish list", "url": "./#/want" },
+    { "name": "Wear log", "url": "./#/wear" }
+  ]
+}
