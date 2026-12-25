@@ -12,6 +12,7 @@ import {
   removeService, addPhoto, deletePhoto, setCoverPhoto,
 } from '../store.js';
 import { openWatchForm } from './watchForm.js';
+import { formatYear } from '../year.js';
 
 const ACQ_LABEL = { purchase: 'Bought', gift: 'Gift', inherited: 'Inherited', trade: 'Traded for' };
 
@@ -220,7 +221,7 @@ export function detailView({ navigate, params, rerender }) {
   /* ---- specifications ---- */
   const specRows = [
     ['Style', spec.category],
-    ['Year of production', item.year || spec.productionYears],
+    ['Year of production', formatYear(item.year) || spec.productionYears],
     ['Movement', spec.movementType],
     ['Calibre', spec.movement],
     ['Power reserve', spec.powerReserve ? `${spec.powerReserve} hours` : null],

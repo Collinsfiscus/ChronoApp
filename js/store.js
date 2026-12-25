@@ -7,6 +7,7 @@
  */
 
 import { db } from './db.js';
+import { parseYear } from './year.js';
 
 const STATE_KEY = 'state';
 const SCHEMA_VERSION = 1;
@@ -68,7 +69,7 @@ function migrate(stored) {
 }
 
 function normalizeItem(item) {
-  return {
+  return syncYearBounds({
     id: item.id || uid(),
     catalogId: item.catalogId || null,
     custom: item.custom || null,
@@ -94,7 +95,11 @@ function normalizeItem(item) {
     acquisition: item.acquisition || 'purchase',
     /** Who it came from, when it was a gift or inheritance. */
     acquiredFrom: item.acquiredFrom || '',
-    year: numOrNull(item.year),
+    // Free text, because a production year is often a range or an estimate.
+    // The parsed bounds ride alongside so an era can still be sorted on.
+    year: item.year === null || item.year === undefined ? '' : String(item.year).trim(),
+    yearFrom: null,
+    yearTo: null,
     sourceUrl: item.sourceUrl || '',
     sourceSite: item.sourceSite || '',
     sourceTitle: item.sourceTitle || '',
@@ -103,7 +108,15 @@ function normalizeItem(item) {
     fieldSources: item.fieldSources || {},
     createdAt: item.createdAt || new Date().toISOString(),
     updatedAt: item.updatedAt || new Date().toISOString(),
-  };
+  });
+}
+
+/** Keep the numeric year bounds in step with the text the user typed. */
+function syncYearBounds(item) {
+  const parsed = parseYear(item.year);
+  item.yearFrom = parsed ? parsed.from : null;
+  item.yearTo = parsed ? parsed.to : null;
+  return item;
 }
 
 /* ------------------------------------------------------------------ *
@@ -328,10 +341,11 @@ export function addFromCatalog(catalogId, status = 'owned', extra = {}) {
 export function updateItem(id, patch) {
   const item = getItem(id);
   if (!item) return null;
-  const numericFields = ['purchasePrice', 'valueOverride', 'targetPrice', 'year'];
+  const numericFields = ['purchasePrice', 'valueOverride', 'targetPrice'];
   for (const [key, value] of Object.entries(patch)) {
     item[key] = numericFields.includes(key) ? numOrNull(value) : value;
   }
+  if ('year' in patch) syncYearBounds(item);
   item.updatedAt = new Date().toISOString();
   commit();
   return item;

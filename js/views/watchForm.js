@@ -17,6 +17,7 @@ import {
   addItem, updateItem, specFor, getCatalogWatches, getSettings,
   addPhoto, deletePhoto, setCoverPhoto, photoUrl, displayName,
 } from '../store.js';
+import { yearInterpretation, formatYear } from '../year.js';
 
 /* ------------------------------------------------------------------ *
  * Vocabulary
@@ -289,6 +290,7 @@ function buildForm({ item, editing, spec, status, currency, close, onDone }) {
     lookupInput.value = '';
     closeLookup();
     refreshPreview();
+    refreshYear();
     toast(`Filled in ${w.brand} ${w.model}.`);
   };
 
@@ -326,7 +328,7 @@ function buildForm({ item, editing, spec, status, currency, close, onDone }) {
     model: input({ value: spec.model || '', placeholder: 'Submariner Date', autocapitalize: 'words' }),
     reference: input({ class: 'input input-mono', value: spec.reference || '', placeholder: '126610LN' }),
     nickname: input({ value: spec.nickname || '', placeholder: 'Pepsi, Batman…' }),
-    year: input({ inputmode: 'numeric', value: (editing ? item.year : '') ?? '', placeholder: 'e.g. 2021' }),
+    year: input({ value: editing ? formatYear(item.year) : '', placeholder: '2021, or 2019–2022' }),
     dial: input({ value: spec.dial || '', placeholder: 'Black' }),
     caseMm: unitInput('mm', { value: spec.caseMm ?? '', placeholder: '41' }),
     caseMaterial: input({ value: spec.caseMaterial || '', placeholder: 'Stainless steel' }),
@@ -347,6 +349,30 @@ function buildForm({ item, editing, spec, status, currency, close, onDone }) {
 
   [f.brand, f.model, f.reference].forEach((n) => n.addEventListener('input', refreshPreview));
   [f.value.input, f.paid.input].forEach((n) => n.addEventListener('input', refreshPreview));
+
+  /* ---------------- year of production ---------------- */
+
+  // A production year is often a range or an estimate, so the field takes
+  // whatever shape the user knows and echoes back how it was read.
+  const yearNote = el('div.hint.year-note');
+  const yearField = field('Year of production', f.year, {
+    hint: 'Exact year, a range, or an estimate — 2021, 2019–2022, c. 1998, late 1960s.',
+  });
+  yearField.append(yearNote);
+
+  const refreshYear = () => {
+    const note = yearInterpretation(f.year.value);
+    yearNote.textContent = note ? note.text : '';
+    yearNote.classList.toggle('is-warn', Boolean(note && !note.ok));
+  };
+  f.year.addEventListener('input', debounce(refreshYear, 200));
+  f.year.addEventListener('blur', () => {
+    // Tidy the text to the canonical form once they move on.
+    const tidy = formatYear(f.year.value);
+    if (tidy && tidy !== f.year.value.trim()) f.year.value = tidy;
+    refreshYear();
+  });
+  refreshYear();
 
   /* ---------------- chips ---------------- */
 
@@ -469,7 +495,7 @@ function buildForm({ item, editing, spec, status, currency, close, onDone }) {
         condition: f.condition.value,
         boxPapers: f.boxPapers.value.trim(),
         serial: f.serial.value.trim(),
-        year: num(f.year.value),
+        year: f.year.value.trim(),
         notes: f.notes.value.trim(),
         sourceUrl: f.sourceUrl.value.trim(),
       };
@@ -526,7 +552,7 @@ function buildForm({ item, editing, spec, status, currency, close, onDone }) {
       el('div.field-row', {}, [field('Brand', f.brand), field('Model', f.model)]),
       el('div.field-row', {}, [field('Reference', f.reference), field('Nickname', f.nickname)]),
       field('Style', styleChips.node),
-      el('div.field-row', {}, [field('Year of production', f.year), field('Dial', f.dial)]),
+      el('div.field-row', {}, [yearField, field('Dial', f.dial)]),
     ]),
 
     el('div.form-head', { text: 'Movement' }),
